@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#252d44"/>
+  <rect x="96" y="92" width="320" height="104" rx="26" fill="#e6e6e6"/>
+  <text x="392" y="168" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="700" fill="#252d44">3.14</text>
+  <g fill="#a2b3e1">
+    <rect x="96" y="226" width="68" height="62" rx="16"/>
+    <rect x="182" y="226" width="68" height="62" rx="16"/>
+    <rect x="268" y="226" width="68" height="62" rx="16"/>
+    <rect x="96" y="306" width="68" height="62" rx="16"/>
+    <rect x="182" y="306" width="68" height="62" rx="16"/>
+    <rect x="268" y="306" width="68" height="62" rx="16"/>
+    <rect x="96" y="386" width="68" height="40" rx="14"/>
+    <rect x="182" y="386" width="68" height="40" rx="14"/>
+    <rect x="268" y="386" width="68" height="40" rx="14"/>
+  </g>
+  <rect x="354" y="226" width="62" height="142" rx="16" fill="#f96c5b"/>
+  <rect x="354" y="386" width="62" height="40" rx="14" fill="#f96c5b"/>
+</svg>

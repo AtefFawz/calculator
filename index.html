@@ -1,51 +1,183 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>Calculator</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta
+      name="description"
+      content="A scientific calculator that installs on your phone and works offline."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#e6e6e6" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Calc" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles/main.css" />
+    <script>
+      // Apply the saved or system theme before first paint to avoid a flash.
+      try {
+        const saved = localStorage.getItem("calculator:theme");
+        const dark = saved
+          ? saved === "dark"
+          : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = dark
+          ? "#252d44"
+          : "#e6e6e6";
+      } catch {
+        /* storage unavailable: CSS falls back to the system preference */
+      }
+    </script>
   </head>
   <body>
-    <div class="container">
-      <div class="head">
-        <h2>Calc</h2>
-        <div class="containerBolid">Theme</div>
-        <div class="theme">
-          <span class="bolid"></span>
-        </div>
-      </div>
-      <div class="outPut"></div>
-      <div class="childContainer">
-        <div class="parentButton">
-          <button class="btn7">7</button>
-          <button class="btn8">8</button>
-          <button class="btn9">9</button>
-          <button class="btnDel">DEL</button>
-
-          <button class="btn4">4</button>
-          <button class="btn5">5</button>
-          <button class="btn6">6</button>
-          <button class="btnPlus">+</button>
-
-          <button class="btn1">1</button>
-          <button class="btn2">2</button>
-          <button class="btn3">3</button>
-          <button class="btnMinus">-</button>
-
-          <button class="btnDot">.</button>
-          <button class="btn0">0</button>
-          <button class="btnMult">/</button>
-          <button class="btnDarb">*</button>
-        </div>
-        <!--  -->
-        <div class="both">
-          <button class="btnReset">RESET</button>
-          <button class="btnEqual">=</button>
-        </div>
-        <!--  -->
-      </div>
+    <div class="update-banner" id="update-banner" role="status" hidden>
+      <span>A new version is available.</span>
+      <button type="button" id="update-button">Reload</button>
     </div>
-    <script src="main.js"></script>
+
+    <main class="calculator" data-scientific="closed">
+      <header class="calculator__header">
+        <h1 class="calculator__title">Calc</h1>
+        <div class="calculator__tools">
+          <button type="button" class="tool" id="install-button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14" />
+            </svg>
+            <span>Install</span>
+          </button>
+          <button
+            type="button"
+            class="tool tool--icon"
+            id="scientific-toggle"
+            aria-pressed="false"
+            aria-label="Scientific keys"
+          >
+            <span aria-hidden="true">fx</span>
+          </button>
+          <button
+            type="button"
+            class="tool tool--icon"
+            id="history-button"
+            aria-label="History"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="theme-switch"
+            id="theme-toggle"
+            role="switch"
+            aria-checked="false"
+            aria-label="Dark theme"
+          >
+            <span class="theme-switch__thumb"></span>
+          </button>
+        </div>
+      </header>
+
+      <section class="display" aria-label="Display">
+        <div class="display__badges" aria-hidden="true">
+          <span class="badge" id="angle-badge">DEG</span>
+          <span class="badge" id="memory-badge" hidden>M</span>
+        </div>
+        <div class="display__expression" id="expression" dir="ltr"></div>
+        <button
+          type="button"
+          class="display__result"
+          id="result"
+          dir="ltr"
+          aria-live="polite"
+          aria-label="Result, tap to copy"
+        >
+          0
+        </button>
+        <button
+          type="button"
+          class="display__delete"
+          id="delete"
+          aria-label="Delete last character"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 5H9l-6 7 6 7h12V5ZM17 9l-6 6m0-6 6 6" />
+          </svg>
+        </button>
+      </section>
+
+      <div class="keys">
+        <section
+          class="pad pad--scientific"
+          id="scientific-pad"
+          aria-label="Scientific keys"
+        ></section>
+        <div class="pad-group">
+          <section
+            class="pad pad--memory"
+            id="memory-pad"
+            aria-label="Memory"
+          ></section>
+          <section
+            class="pad pad--main"
+            id="main-pad"
+            aria-label="Keypad"
+          ></section>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <dialog class="dialog" id="history-dialog" aria-labelledby="history-title">
+      <form method="dialog" class="dialog__panel">
+        <header class="dialog__header">
+          <h2 id="history-title">History</h2>
+          <button class="tool" value="close" aria-label="Close history">
+            Close
+          </button>
+        </header>
+        <ul class="history" id="history-list"></ul>
+        <p class="history__empty" id="history-empty">No calculations yet.</p>
+        <footer class="dialog__footer">
+          <button type="button" class="tool" id="history-clear">
+            Clear history
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="dialog" id="ios-hint" aria-labelledby="ios-hint-title">
+      <form method="dialog" class="dialog__panel">
+        <header class="dialog__header">
+          <h2 id="ios-hint-title">Install on iPhone</h2>
+        </header>
+        <ol class="steps">
+          <li>Tap the <strong>Share</strong> button in Safari.</li>
+          <li>Choose <strong>Add to Home Screen</strong>.</li>
+          <li>
+            Tap <strong>Add</strong>. Calc opens full screen and works offline.
+          </li>
+        </ol>
+        <footer class="dialog__footer">
+          <button class="tool" value="close">Got it</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <noscript
+      ><p class="noscript">This calculator needs JavaScript.</p></noscript
+    >
+    <script type="module" src="src/main.js"></script>
   </body>
 </html>
